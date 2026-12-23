@@ -46,6 +46,7 @@ VIDEOS = [
     ("5_Dl6YdqvYg", "PVPC o mercado libre: cuál me sale más barato con un año de mis datos", "5:33", "Factura y tarifas"),
     ("uVuf8OHUlUs", "Cómo leer la factura de la luz en 2 minutos (factura real PVPC 2026)", "2:07", "Factura y tarifas"),
     ("QRQ3mDFxLGM", "¿Te sobra potencia contratada? Cómo verlo en tu factura y en Datadis", "3:40", "Factura y tarifas"),
+    ("c7Tox-enqSo", "¿Cuánto gastan las luces de Navidad? Medido: menos que un café", "2:26", "Lo que gasta la casa"),
     ("mr0VH8FmsIc", "Lo que gastó mi casa en noviembre: 762 kWh, aparato por aparato", "2:49", "Lo que gasta la casa"),
     ("LVLF5MESGKw", "Mi casa gasta 577 € al año sin hacer nada: el consumo fantasma", "6:25", "Lo que gasta la casa"),
 ]
