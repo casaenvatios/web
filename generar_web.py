@@ -20,6 +20,7 @@ import html
 import json
 import os
 import re
+import urllib.parse
 from zoneinfo import ZoneInfo
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
@@ -145,6 +146,36 @@ def franja(a):
     return f"de {hh(b)}:00 a {hh((b + 3) % 24)}:00" if n == 24 else f"los tramos {b + 1} a {b + 3}"
 
 
+def imagen_del_dia(iso, p0):
+    """Crea img/dia/AAAA-MM-DD.jpg si falta (solo días de 24 horas). Devuelve su URL o None."""
+    ruta = os.path.join(WEB, "img", "dia", f"{iso}.jpg")
+    if len(p0) != 24 or any(v is None for v in p0):
+        return None
+    if not os.path.exists(ruta):
+        try:
+            import imagen_dia
+            imagen_dia.crea(p0, iso, ruta)
+        except Exception as e:  # sin Pillow o sin fuentes: la web sigue con la imagen genérica
+            print(f"Imagen de {iso} no creada ({e})")
+            return None
+    return f"{URL}img/dia/{iso}.jpg"
+
+
+def boton_whatsapp(iso, p, hoy=False, img=None):
+    """Botón «Compartir por WhatsApp» con la hora más barata y la más cara de ese día."""
+    a = analiza(p)
+    n = a["n"]
+    cuando = f"hoy, {fecha_larga(iso, False)}" if hoy else f"el {fecha_larga(iso, False)}"
+    url = f"{URL}dias/{iso}/"
+    texto = (f"Precio de la luz {cuando}: la hora más barata es {etiqueta(a['imin'], n)} y la más cara "
+             f"{etiqueta(a['imax'], n)}. Casa en Vatios, app gratis y web:")
+    href = "https://wa.me/?text=" + urllib.parse.quote(f"{texto}\n{url}")
+    imgattr = f' data-img="{img}"' if img else ""
+    icono = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C7 3 3 6.8 3 11.5c0 2 .8 3.9 2.100 5.300L4 21l4.400-1.300c1.100.4 2.400.6 3.600.6 5 0 9-3.800 9-8.500S17 3 12 3Z"/></svg>')
+    return (f'<a class="boton wa" href="{href}" target="_blank" rel="noopener" data-texto="{html.escape(texto)}" '
+            f'data-url="{url}"{imgattr}>{icono}Compartir por WhatsApp</a>')
+
+
 def bloque_principal(iso, p0, f):
     """Lo mismo que pinta el JavaScript para «hoy» (con impuestos), sin la hora actual."""
     p = [v * f for v in p0]
@@ -201,6 +232,7 @@ def cabecera(raiz):
 
 def pagina_dia(iso, p0, f, fiscal, anterior, siguiente):
     p = [v * f for v in p0]
+    img = imagen_del_dia(iso, p0)
     a = analiza(p)
     n = a["n"]
     titulo = f"Precio de la luz el {fecha_larga(iso)} por horas (PVPC)"
@@ -230,7 +262,7 @@ def pagina_dia(iso, p0, f, fiscal, anterior, siguiente):
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="{html.escape(titulo)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:image" content="{URL}img/compartir.png">
+<meta property="og:image" content="{img or URL + 'img/compartir.png'}">
 <meta property="og:url" content="{url}">
 <meta name="theme-color" content="#0b6e5e">
 <link rel="icon" type="image/png" href="../../img/icono.png">
@@ -245,6 +277,7 @@ def pagina_dia(iso, p0, f, fiscal, anterior, siguiente):
     <p>Precio del PVPC (la tarifa regulada) hora a hora el {fecha_larga(iso)}. La hora más barata es {etiqueta(a['imin'], n)},
     a {eur(p[a['imin']])} €/kWh con impuestos, y la más cara, {etiqueta(a['imax'], n)}, a {eur(p[a['imax']])} €/kWh.
     La media del día es de {eur(a['media'])} €/kWh y la franja de 3 horas más barata para poner la lavadora es {franja(a)}.</p>
+    <p class="compartir">{boton_whatsapp(iso, p, img=img)}</p>
   </section>
   <div class="panel" style="margin-top:10px">
     <p class="nota">PVPC 2.0TD en €/kWh con impuesto eléctrico ({pct(fiscal['impuesto_electrico'])}) e IVA ({pct(fiscal['iva'])}), sin la potencia. Hora peninsular.</p>
@@ -269,6 +302,7 @@ def pagina_dia(iso, p0, f, fiscal, anterior, siguiente):
   </div>
 </main>
 {PIE}
+<script src="{URL}compartir.js" defer></script>
 </body>
 </html>
 """
@@ -505,6 +539,9 @@ def main():
     if hoy_s in pvpc:
         principal = reemplaza(principal, "PRE", bloque_principal(hoy_s, pvpc[hoy_s]["p"], f))
     principal = reemplaza(principal, "DIAS", enlaces_principal(dias, hoy_s, mañana_s))
+    if hoy_s in pvpc and len(pvpc[hoy_s]["p"]) >= 23:
+        ph = [v * f for v in pvpc[hoy_s]["p"]]
+        principal = reemplaza(principal, "WA", boton_whatsapp(hoy_s, ph, hoy=True, img=imagen_del_dia(hoy_s, pvpc[hoy_s]["p"])))
     principal = reemplaza(principal, "VIDEOS", bloque_videos())
     principal = reemplaza(principal, "APARATOS", '<h3>Cuánto cuesta hoy cada aparato, uno a uno</h3><ul class="enlaces-aparatos">' +
                           "".join(f'<li><a href="{a["slug"]}/">{a["corto"]}</a></li>' for a in APARATOS) + "</ul>")

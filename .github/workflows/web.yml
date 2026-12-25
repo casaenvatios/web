@@ -32,6 +32,8 @@ jobs:
           mkdir -p datos
           curl -sSf --retry 3 https://raw.githubusercontent.com/casaenvatios/tarifas/main/pvpc.json -o datos/pvpc.json
           curl -sSf --retry 3 https://raw.githubusercontent.com/casaenvatios/tarifas/main/reglas.json -o datos/reglas.json
+      - name: Instalar Pillow (imagen del día)
+        run: pip install pillow
       - name: Generar las páginas
         run: python generar_web.py
       - name: Publicar si ha cambiado

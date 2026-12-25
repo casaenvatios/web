@@ -71,6 +71,9 @@ tr.ahora td{background:#fff6dd;font-weight:700}
 .enlaces-aparatos a{display:inline-block;padding:8px 14px;border:1px solid var(--linea);border-radius:999px;background:#fff;text-decoration:none;font-weight:600}
 h3.tema{margin:26px 0 12px}
 .calc label.apagado{opacity:.45}
+.boton.wa{background:#25d366;color:#06361b}
+.boton.wa:hover{background:#1fba5a}
+p.compartir{margin:14px 0 0}
 @media (max-width:600px){.calc label{width:100%;min-width:0}.calc select,.calc input{width:100%;min-width:0;max-width:100%}html,body{overflow-x:hidden}}
 .calc input:disabled{background:#eceae4;color:#8a8f94;cursor:not-allowed}
 
