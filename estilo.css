@@ -74,6 +74,7 @@ h3.tema{margin:26px 0 12px}
 .boton.wa{background:#25d366;color:#06361b}
 .boton.wa:hover{background:#1fba5a}
 p.compartir{margin:14px 0 0}
+@media (max-width:600px){table{font-size:14px}th,td{padding:7px 5px}td:first-child{white-space:nowrap}th{font-size:13px;line-height:1.25}.punto{margin-right:6px}}
 @media (max-width:600px){.calc label{width:100%;min-width:0}.calc select,.calc input{width:100%;min-width:0;max-width:100%}html,body{overflow-x:hidden}}
 .calc input:disabled{background:#eceae4;color:#8a8f94;cursor:not-allowed}
 
