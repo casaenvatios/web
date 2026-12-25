@@ -36,7 +36,7 @@ COL = {"barato": "#2ea05a", "medio": "#ecb22e", "caro": "#d64541"}
 # Vídeos del canal por tema (los públicos). Para añadir uno: su ID (lo que va tras youtu.be/), título y duración.
 TEMAS = ["Electrodomésticos medidos", "Coche eléctrico", "Placas solares y batería",
          "Factura y tarifas", "Lo que gasta la casa"]
-VIDEOS = [
+VIDEOS = [  # los que salen en un tema; los nuevos del canal salen solos en «Últimos vídeos» (RSS)
     ("sqPX4X0Pmbg", "¿Compensa poner la lavadora de madrugada? Medido, con y sin batería", "3:25", "Electrodomésticos medidos"),
     ("v1WH5nZ4cac", "¿Cuánto gasta una nevera? La mía, el doble en verano (medido)", "2:44", "Electrodomésticos medidos"),
     ("LyE1bteeNps", "Secadora vieja vs bomba de calor: lo que gasta cada secado (medido)", "3:08", "Electrodomésticos medidos"),
@@ -277,11 +277,43 @@ def pagina_dia(iso, p0, f, fiscal, anterior, siguiente):
 def miniatura(vid, titulo, dur):
     return (f'<a class="video" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">'
             f'<div class="miniatura"><img src="https://img.youtube.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy">'
-            f'<span class="play"></span><span class="dur">{dur}</span></div><div class="titulo">{html.escape(titulo)}</div></a>')
+            f'<span class="play"></span>' + (f'<span class="dur">{dur}</span>' if dur else '') +
+            f'</div><div class="titulo">{html.escape(titulo)}</div></a>')
+
+
+CANAL_ID = "UCxjPUF_EM5W_WboSfIOnvxw"
+EXCLUIDOS = {"OBrsA5e1G4A"}  # «CasaEnVatios video v3»: parece una prueba
+
+
+def videos_nuevos_del_canal():
+    """Vídeos públicos del canal que aún no están en VIDEOS (RSS de YouTube). Sin red o con
+    cualquier error devuelve []: la web sigue con los vídeos de la lista."""
+    import urllib.request
+    import xml.etree.ElementTree as ET
+    try:
+        req = urllib.request.Request(f"https://www.youtube.com/feeds/videos.xml?channel_id={CANAL_ID}",
+                                     headers={"User-Agent": "Mozilla/5.0"})
+        raiz = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+    except Exception as e:
+        print(f"RSS del canal no disponible ({e}); sin vídeos nuevos.")
+        return []
+    ns = {"a": "http://www.w3.org/2005/Atom", "y": "http://www.youtube.com/xml/schemas/2015"}
+    conocidos = {v[0] for v in VIDEOS} | EXCLUIDOS
+    nuevos = []
+    for e in raiz.findall("a:entry", ns):
+        vid = e.findtext("y:videoId", default="", namespaces=ns)
+        titulo = e.findtext("a:title", default="", namespaces=ns).strip()
+        enlace = (e.find("a:link", ns).get("href") if e.find("a:link", ns) is not None else "")
+        if vid and titulo and vid not in conocidos and "/shorts/" not in enlace:
+            nuevos.append((vid, titulo, ""))
+    return nuevos
 
 
 def bloque_videos():
     out = []
+    nuevos = videos_nuevos_del_canal()
+    if nuevos:
+        out.append('<h3 class="tema">Últimos vídeos</h3><div class="videos">' + "".join(miniatura(*v) for v in nuevos) + "</div>")
     for t in TEMAS:
         vs = [v for v in VIDEOS if v[3] == t]
         if vs:
