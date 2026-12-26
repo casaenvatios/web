@@ -78,6 +78,8 @@ APARATOS = [
 ]
 
 
+CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https://img.youtube.com https://i.ytimg.com; connect-src \'self\' https://raw.githubusercontent.com; base-uri \'self\'; form-action \'none\'">'
+
 def fecha_larga(iso, año=True):
     d = dt.date.fromisoformat(iso)
     t = f"{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]}"
@@ -254,6 +256,7 @@ def pagina_dia(iso, p0, f, fiscal, anterior, siguiente):
 <html lang="es">
 <head>
 <meta charset="utf-8">
+{CSP_META}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titulo)} | Casa en Vatios</title>
 <meta name="description" content="{html.escape(desc)}">
@@ -408,6 +411,7 @@ def pagina_aparato(a, iso, p0, manana, f, fiscal):
 <html lang="es">
 <head>
 <meta charset="utf-8">
+{CSP_META}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(a['titulo'])} | Casa en Vatios</title>
 <meta name="description" content="{html.escape(desc)}">
@@ -468,6 +472,7 @@ def pagina_lista(dias):
 <html lang="es">
 <head>
 <meta charset="utf-8">
+{CSP_META}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Precio de la luz por días (PVPC) | Casa en Vatios</title>
 <meta name="description" content="El precio de la luz PVPC de cada día, hora a hora, con la hora más barata y la más cara.">
