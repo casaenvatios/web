@@ -31,7 +31,15 @@
     "@keyframes promo-nieve{to{transform:translate(24px,340px) rotate(180deg)}}@keyframes promo-luz{50%{opacity:.35}}" +
     ".promo .luz{animation:promo-luz 2.4s ease-in-out infinite}.promo .l1{animation-delay:.6s}.promo .l2{animation-delay:1.2s}.promo .l3{animation-delay:1.8s}" +
     "@media(max-width:700px){.promo .envoltura{gap:10px 14px}.promo .gorro{width:66px}.promo .abeto{display:none}.promo .txt{flex:1 1 200px}.promo .t{font-size:16px}.promo .precio{font-size:21px}.promo .precio s{font-size:15px;margin-right:6px}.promo .accion{flex:1 1 100%;flex-direction:row;justify-content:space-between;flex-wrap:wrap}}" +
-    "@media(prefers-reduced-motion:reduce){.promo i{display:none}.promo .luz{animation:none}}";
+    // Tira fina que se queda arriba al bajar, cuando el aviso grande ya no se ve.
+    ".promo-tira{position:fixed;left:0;right:0;top:0;z-index:50;background:linear-gradient(120deg,#8f1720,#b8232c 55%,#8f1720);color:#fff;border-bottom:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.3);transform:translateY(-110%);visibility:hidden;transition:transform .25s,visibility .25s}" +
+    ".promo-tira.ver{transform:none;visibility:visible}.promo-tira .envoltura{display:flex;align-items:center;gap:12px;padding-top:7px;padding-bottom:7px}" +
+    ".promo-tira .gorro{width:38px;flex:none;transform:rotate(-8deg)}.promo-tira p{margin:0;flex:1;line-height:1.25;font-weight:700;font-size:16px}.promo-tira b{color:#ffd45c;font-weight:800}" +
+    ".promo-tira .queda{font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.promo-tira a.boton{background:#ffd45c;color:#3b0a0e;padding:8px 16px;font-size:15px;white-space:nowrap;flex:none}.promo-tira a.boton:hover{background:#fff}" +
+    "html.con-tira{scroll-padding-top:72px}" +
+    "@media(max-width:350px){.promo-tira .gorro{display:none!important}}" +
+    "@media(max-width:700px){.promo-tira .envoltura{gap:10px}.promo-tira p{font-size:13px;min-width:0}.promo-tira .largo{display:none}.promo-tira .queda{display:block;font-size:12px}.promo-tira a.boton{padding:8px 11px;font-size:13px}.promo-tira .gorro{width:34px}}" +
+    "@media(prefers-reduced-motion:reduce){.promo-tira{transition:none}.promo i{display:none}.promo .luz{animation:none}}";
   document.head.appendChild(e);
   var s = document.createElement("aside");
   s.className = "promo"; s.setAttribute("aria-label", "Oferta de Navidad de Premium");
@@ -41,12 +49,21 @@
     '<div class="accion"><span class="queda"></span><a class="boton" href="' + PLAY + '">Ver en Google Play</a></div>' + ABETO +
     '<details><summary>Condiciones de la oferta</summary><p>Plan anual, hasta el 6 de enero de 2027 a las 23:59, hora peninsular. Se renueva sola y la cancelas cuando quieras en Google Play. La app enseña 19,99 €: los 9,99 € salen en la pantalla de pago de Google Play, antes de confirmar.</p></details></div>';
   document.body.insertBefore(s, document.body.firstChild);
+  var t = document.createElement("div");
+  t.className = "promo-tira"; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Oferta de Navidad de Premium, resumen");
+  t.innerHTML = '<div class="envoltura">' + GORRO + '<p><span class="largo">Oferta de Navidad: </span>Premium <b>9,99 € el primer año</b> <span class="queda"></span></p><a class="boton" href="' + PLAY + '">Ver oferta</a></div>';
+  document.body.insertBefore(t, s.nextSibling);
+  document.documentElement.classList.add("con-tira");
+  if ("IntersectionObserver" in window) new IntersectionObserver(function(v){
+    var fuera = !v[v.length - 1].isIntersecting;
+    t.classList.toggle("ver", fuera);
+  }).observe(s);
   function u(n, uno, varios){ return n + " " + (n === 1 ? uno : varios); }
   function pinta(){
     var m = Math.ceil((FIN - Date.now()) / 60000);
-    if (m <= 0) { s.remove(); clearInterval(reloj); return; }
+    if (m <= 0) { s.remove(); t.remove(); document.documentElement.classList.remove("con-tira"); clearInterval(reloj); return; }
     var d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
-    s.querySelector(".queda").textContent = "Acaba en " + (d ? u(d, "día", "días") + " y " + u(h, "hora", "horas") : h ? u(h, "hora", "horas") + " y " + (m % 60) + " min" : m + " min");
+    s.querySelector(".queda").textContent = t.querySelector(".queda").textContent = "Acaba en " + (d ? u(d, "día", "días") + " y " + u(h, "hora", "horas") : h ? u(h, "hora", "horas") + " y " + (m % 60) + " min" : m + " min");
   }
   var reloj = setInterval(pinta, 20000); pinta();
 })();
