@@ -270,6 +270,7 @@ def pagina_dia(iso, p0, f, fiscal, anterior, siguiente):
 <meta name="theme-color" content="#0b6e5e">
 <link rel="icon" type="image/png" href="../../img/icono.png">
 <link rel="stylesheet" href="../../estilo.css">
+<script src="../../promo.js" defer></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -425,6 +426,7 @@ def pagina_aparato(a, iso, p0, manana, f, fiscal):
 <meta name="theme-color" content="#0b6e5e">
 <link rel="icon" type="image/png" href="../img/icono.png">
 <link rel="stylesheet" href="../estilo.css">
+<script src="../promo.js" defer></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -480,6 +482,7 @@ def pagina_lista(dias):
 <meta name="theme-color" content="#0b6e5e">
 <link rel="icon" type="image/png" href="../img/icono.png">
 <link rel="stylesheet" href="../estilo.css">
+<script src="../promo.js" defer></script>
 </head>
 <body>
 {cabecera("../")}
