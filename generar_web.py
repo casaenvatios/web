@@ -78,7 +78,7 @@ APARATOS = [
 ]
 
 
-CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https://img.youtube.com https://i.ytimg.com; connect-src \'self\' https://raw.githubusercontent.com; base-uri \'self\'; form-action \'none\'">'
+CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https://img.youtube.com https://i.ytimg.com; connect-src \'self\' https://raw.githubusercontent.com https://api.esios.ree.es; base-uri \'self\'; form-action \'none\'">'
 
 def fecha_larga(iso, año=True):
     d = dt.date.fromisoformat(iso)
